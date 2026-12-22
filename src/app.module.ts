@@ -6,6 +6,10 @@ import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './modules/admin/users/users.module.js';
 import { RolesModule } from './modules/admin/roles/roles.module.js';
 import { PermissionsModule } from './modules/admin/permissions/permissions.module.js';
+import { CategoriaModule } from './modules/admin/inventario/categoria/categoria.module.js';
+import { ProductoModule } from './modules/admin/inventario/producto/producto.module.js';
+import { AlmacenModule } from './modules/admin/inventario/almacen/almacen.module.js';
+import { SucursalModule } from './modules/admin/inventario/sucursal/sucursal.module.js';
 
 @Module({
   imports: [
@@ -17,13 +21,18 @@ import { PermissionsModule } from './modules/admin/permissions/permissions.modul
       username: process.env.BD_USERNAME,
       password: process.env.BD_PASSWORD ,
       database: process.env.BD_DATABASE,
-      entities: [import.meta.dirname + '/../**/*.entity{.ts,.js}'],
+      entities: [import.meta.dirname + '/**/*.entity{.ts,.js}'],
       synchronize: false
 
     }),
     UsersModule,
     RolesModule,
-    PermissionsModule
+    PermissionsModule,
+    CategoriaModule,
+    ProductoModule,
+    SucursalModule,
+    AlmacenModule,
+   
   ],
   controllers: [AppController],
   providers: [AppService],
