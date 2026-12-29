@@ -1,0 +1,26 @@
+GET http://127.0.0.1:3000/users
+
+### Guardar Usuario
+POST http://127.0.0.1:3000/users
+Content-Type: application/json
+
+{
+    "name": "maria",
+    "email": "maria@mail.com",
+    "password": "maria54321"
+}
+
+### Mostrar usuario
+GET http://127.0.0.1:3000/users/92ee495b-47e3-4ad0-9c88-370ff582548a
+
+### modificar
+PATCH http://127.0.0.1:3000/users/92ee495b-47e3-4ad0-9c88-370ff582548a
+Content-Type: application/json
+
+{
+    "name": "ana mod",
+    "email": "ana.mod@mail.com"
+}
+
+### eliminar
+DELETE http://127.0.0.1:3000/users/92ee495b-47e3-4ad0-9c88-370ff582548a

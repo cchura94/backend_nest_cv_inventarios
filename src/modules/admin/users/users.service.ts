@@ -33,7 +33,7 @@ export class UsersService {
 
     // asignar roles a usuario
     let roles: Role[] = [];
-    if(roleIds.length){
+    if(roleIds && roleIds.length > 0){
       roles = await this.roleRepository.find({where: {id: In(roleIds)}})
       if(roles.length !== roleIds.length){
         throw new BadRequestException('Uno o más rolesIds no son válidos');

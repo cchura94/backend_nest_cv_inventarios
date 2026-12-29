@@ -20,7 +20,8 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, documentFactory);
   // end swagger
 
-
+  // habilitando cors
+  app.enableCors();
 
   await app.listen(process.env.PORT ?? 3000);
 }
