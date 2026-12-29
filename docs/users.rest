@@ -1,4 +1,5 @@
 GET http://127.0.0.1:3000/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTExMTk5LCJleHAiOjE3OTg1MTgzOTl9.w2KjTFcmx7RiwFHRMoWh_zkfuxWFcRIlHG7aHW3WWq4
 
 ### Guardar Usuario
 POST http://127.0.0.1:3000/users
