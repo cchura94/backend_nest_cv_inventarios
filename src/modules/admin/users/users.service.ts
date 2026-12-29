@@ -94,4 +94,12 @@ export class UsersService {
 
     return {mensaje: 'Usuario eliminado correctamente', id};
   }
+
+  async findOneByEmail(email: string){
+    const usuario = await this.userRepository.findOneBy({email: email});
+    if(!usuario){
+      throw new NotFoundException("El usuario no se encuentra en la BD");
+    }
+    return usuario;
+  }
 }

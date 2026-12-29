@@ -10,6 +10,7 @@ import { CategoriaModule } from './modules/admin/inventario/categoria/categoria.
 import { ProductoModule } from './modules/admin/inventario/producto/producto.module.js';
 import { AlmacenModule } from './modules/admin/inventario/almacen/almacen.module.js';
 import { SucursalModule } from './modules/admin/inventario/sucursal/sucursal.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SucursalModule } from './modules/admin/inventario/sucursal/sucursal.mod
     ProductoModule,
     SucursalModule,
     AlmacenModule,
+    AuthModule,
    
   ],
   controllers: [AppController],
