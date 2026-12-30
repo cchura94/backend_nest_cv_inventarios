@@ -1,0 +1,35 @@
+GET http://127.0.0.1:3000/sucursal
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY
+
+### guardar sucursal
+
+POST http://127.0.0.1:3000/sucursal
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY
+Content-Type: application/json
+
+{
+    "nombre": "Sucursal Central",
+    "direccion": "Av. Principal 123",
+    "telefono": "999888777",
+    "ciudad": "Lima"
+}
+
+### Mostrar por id
+GET http://127.0.0.1:3000/sucursal/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY
+
+### modificar
+PATCH http://127.0.0.1:3000/sucursal/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY
+Content-Type: application/json
+
+{
+    "nombre": "Sucursal Central Modificada",
+    "direccion": "Jr. Secundaria 456",
+    "telefono": "999888666",
+    "ciudad": "Arequipa"
+}
+
+### eliminar
+DELETE http://127.0.0.1:3000/sucursal/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY

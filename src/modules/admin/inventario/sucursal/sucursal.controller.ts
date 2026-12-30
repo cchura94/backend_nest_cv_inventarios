@@ -1,8 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { SucursalService } from './sucursal.service.js';
 import { CreateSucursalDto } from './dto/create-sucursal.dto.js';
 import { UpdateSucursalDto } from './dto/update-sucursal.dto.js';
+import { AuthGuard } from '../../../auth/auth.guard.js';
 
+@UseGuards(AuthGuard)
 @Controller('sucursal')
 export class SucursalController {
   constructor(private readonly sucursalService: SucursalService) {}
