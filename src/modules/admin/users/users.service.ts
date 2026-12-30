@@ -53,8 +53,14 @@ export class UsersService {
     return await this.userRepository.save(nuevoUser);
   }
 
-  findAll() {
-    return this.userRepository.find(); // select * from users
+  async findAll() {
+     return await this.userRepository.find({select: {
+      id: true,
+      name: true,
+      email: true,
+      status: true,
+      roles: true
+     }}); // select * from users
   }
 
   async findOne(id: string) {

@@ -1,0 +1,27 @@
+GET http://127.0.0.1:3000/categoria
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkODkxMzVhOC0zY2VmLTQ2ZWQtYTVlNC1kMDI5ZTZlMWU5MmIiLCJlbWFpbCI6ImFkbWluQG1haWwuY29tIiwiaWF0IjoxNzk4NTk1MDQ1LCJleHAiOjE3OTg2MDIyNDV9.lS1M736WowCYpVZf7O0T2218_uIchP4JPODnKHp4aQY
+
+### guardar categoria
+
+POST http://127.0.0.1:3000/categoria
+Content-Type: application/json
+
+{
+    "nombre": "JUGUETES",
+    "descripcion": "Para niños"
+}
+
+### Mostrar por id
+GET http://127.0.0.1:3000/categoria/2
+
+### modificar
+PATCH  http://127.0.0.1:3000/categoria/2
+Content-Type: application/json
+
+{
+  "nombre": "ELECTRONICOS (PC)",
+  "descripcion": "Para PC y electronicos"
+}
+
+### eliminar
+DELETE http://127.0.0.1:3000/categoria/3
