@@ -3,7 +3,9 @@ import { SucursalService } from './sucursal.service.js';
 import { CreateSucursalDto } from './dto/create-sucursal.dto.js';
 import { UpdateSucursalDto } from './dto/update-sucursal.dto.js';
 import { AuthGuard } from '../../../auth/auth.guard.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @UseGuards(AuthGuard)
 @Controller('sucursal')
 export class SucursalController {

@@ -3,7 +3,9 @@ import { AlmacenService } from './almacen.service.js';
 import { CreateAlmacenDto } from './dto/create-almacen.dto.js';
 import { UpdateAlmacenDto } from './dto/update-almacen.dto.js';
 import { AuthGuard } from '../../../auth/auth.guard.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @UseGuards(AuthGuard)
 @Controller('almacen')
 export class AlmacenController {

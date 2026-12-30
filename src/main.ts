@@ -15,6 +15,7 @@ async function bootstrap() {
     .setDescription('Servicios api rest proyecto inventarios')
     .setVersion('1.0')
     .addTag('apis')
+    .addBearerAuth()
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documentFactory);
