@@ -1,26 +1,86 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAlmacenDto } from './dto/create-almacen.dto.js';
 import { UpdateAlmacenDto } from './dto/update-almacen.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Almacen } from './entities/almacen.entity.js';
+import { Sucursal } from '../sucursal/entities/sucursal.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class AlmacenService {
-  create(createAlmacenDto: CreateAlmacenDto) {
-    return 'This action adds a new almacen';
+
+  constructor(
+    @InjectRepository(Almacen)
+    private almacenRepository: Repository<Almacen>,
+    @InjectRepository(Sucursal)
+    private sucursalRepository: Repository<Sucursal>
+  ){}
+
+  private async findSucursal(sucursalId: number) {
+    const sucursal = await this.sucursalRepository.findOne({
+      where: { id: sucursalId }
+    });
+
+    if(!sucursal){
+      throw new BadRequestException('La sucursal no existe');
+    }
+    return sucursal;
   }
 
-  findAll() {
-    return `This action returns all almacen`;
+  async create(createAlmacenDto: CreateAlmacenDto) {
+    const { sucursalId, ...restData } = createAlmacenDto;
+    const sucursal = await this.findSucursal(sucursalId);
+
+    const almacen = this.almacenRepository.create({
+      ...restData,
+      sucursal
+    });
+    return this.almacenRepository.save(almacen);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} almacen`;
+  async findAll(sucursalId?: number) {
+    if(sucursalId !== undefined && Number.isNaN(sucursalId)){
+      throw new BadRequestException('sucursalId debe ser un número válido');
+    }
+
+    return this.almacenRepository.find({
+      where: sucursalId !== undefined ? { sucursal: { id: sucursalId } } : {},
+      relations: { sucursal: true }
+    });
   }
 
-  update(id: number, updateAlmacenDto: UpdateAlmacenDto) {
-    return `This action updates a #${id} almacen`;
+  async findOne(id: number) {
+    const almacen = await this.almacenRepository.findOne({
+      where: { id },
+      relations: { sucursal: true }
+    });
+
+    if(!almacen){
+      throw new NotFoundException('Almacen con ID no encontrado');
+    }
+    return almacen;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} almacen`;
+  async update(id: number, updateAlmacenDto: UpdateAlmacenDto) {
+    const almacen = await this.findOne(id);
+    const { sucursalId, ...restData } = updateAlmacenDto;
+
+    Object.assign(almacen, restData);
+
+    if(sucursalId !== undefined){
+      almacen.sucursal = await this.findSucursal(sucursalId);
+    }
+
+    return this.almacenRepository.save(almacen);
+  }
+
+  async remove(id: number) {
+    const almacen = await this.findOne(id);
+
+    await this.almacenRepository.remove(almacen);
+
+    return {
+      message: 'Almacen eliminado correctamente'
+    }
   }
 }

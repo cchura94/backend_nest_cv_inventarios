@@ -1,8 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { AlmacenService } from './almacen.service.js';
 import { CreateAlmacenDto } from './dto/create-almacen.dto.js';
 import { UpdateAlmacenDto } from './dto/update-almacen.dto.js';
+import { AuthGuard } from '../../../auth/auth.guard.js';
 
+@UseGuards(AuthGuard)
 @Controller('almacen')
 export class AlmacenController {
   constructor(private readonly almacenService: AlmacenService) {}
@@ -13,8 +15,8 @@ export class AlmacenController {
   }
 
   @Get()
-  findAll() {
-    return this.almacenService.findAll();
+  findAll(@Query('sucursalId') sucursalId?: string) {
+    return this.almacenService.findAll(sucursalId ? Number(sucursalId) : undefined);
   }
 
   @Get(':id')
