@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo - Usuarios, Sucursales y Almacenes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased">
+
+  <!-- ==================== VISTA DE LOGIN ==================== -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+            A
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-slate-900 leading-tight">Panel Administrativo</h1>
+            <p class="text-xs text-slate-500">Inicia sesión con tu cuenta JWT</p>
+          </div>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-sm font-medium text-slate-700 mb-1">Correo electrónico</label>
+            <input
+              id="loginEmail"
+              type="email"
+              required
+              placeholder="admin@mail.com"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+            <input
+              id="loginPassword"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+            />
+          </div>
+
+          <div id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+
+          <button
+            type="submit"
+            id="loginBtn"
+            class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition shadow-sm"
+          >
+            Ingresar al panel
+          </button>
+        </form>
+      </div>
+      <div class="px-8 py-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+        <span>API: 127.0.0.1:3000</span>
+        <span class="font-mono text-indigo-600">/v1/auth/login</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VISTA DEL PANEL ==================== -->
+  <div id="dashboardView" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-slate-300 hidden md:flex flex-col shrink-0">
+      <div class="px-6 py-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo-500 text-white flex items-center justify-center font-bold text-lg">
+          A
+        </div>
+        <div>
+          <h2 class="text-white font-semibold text-sm leading-tight">AdminPanel</h2>
+          <p class="text-[11px] text-slate-400">JWT Auth</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1 text-sm">
+        <button data-nav="users" onclick="switchSection('users')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-indigo-600/20 text-indigo-300 font-medium text-left">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1m-4 6H2v-2a4 4 0 014-4h7a4 4 0 014 4v2zm-5-10a4 4 0 100-8 4 4 0 000 8zm6 2a3 3 0 100-6 3 3 0 000 6z"/>
+          </svg>
+          Usuarios
+        </button>
+
+        <button data-nav="sucursales" onclick="switchSection('sucursales')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 font-medium text-left">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+          </svg>
+          Sucursales
+        </button>
+
+        <button data-nav="almacenes" onclick="switchSection('almacenes')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 font-medium text-left">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          Almacenes
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800">
+        <button
+          onclick="logout()"
+          class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/>
+          </svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-4">
+        <div>
+          <h1 id="pageTitle" class="text-lg font-bold text-slate-900">Gestión de Usuarios</h1>
+          <p id="pageSubtitle" class="text-xs text-slate-500">CRUD protegido con token Bearer JWT</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="apiStatus" class="hidden sm:inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> API Conectada
+          </span>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center justify-center" id="userAvatar">
+              AD
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <p id="loggedEmail" class="text-xs font-semibold text-slate-800">admin@mail.com</p>
+              <p id="tokenExp" class="text-[11px] text-slate-400">Sesión activa</p>
+            </div>
+            <button onclick="logout()" class="md:hidden ml-2 text-xs text-rose-600 font-medium px-2 py-1 rounded bg-rose-50">
+              Salir
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navegación móvil -->
+      <div class="md:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 overflow-x-auto">
+        <button data-nav="users" onclick="switchSection('users')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 text-indigo-700">Usuarios</button>
+        <button data-nav="sucursales" onclick="switchSection('sucursales')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Sucursales</button>
+        <button data-nav="almacenes" onclick="switchSection('almacenes')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Almacenes</button>
+      </div>
+
+      <!-- Main -->
+      <main class="p-6 max-w-6xl w-full mx-auto space-y-6">
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase">Total Usuarios</p>
+            <p id="statUsers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase">Total Sucursales</p>
+            <p id="statSucursales" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <p class="text-xs font-medium text-slate-500 uppercase">Total Almacenes</p>
+            <p id="statAlmacenes" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- ==================== SECCIÓN USUARIOS ==================== -->
+        <section id="section-users" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <input
+                id="searchUsers"
+                type="text"
+                placeholder="Buscar usuario por nombre o email..."
+                class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="fetchUsers()" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Recargar</button>
+              <button onclick="openCreateUserModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">+ Nuevo Usuario</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-semibold text-slate-700">Lista de Usuarios</h2>
+              <span id="userCount" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">0 usuarios</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                  <tr>
+                    <th class="px-6 py-3 font-medium">ID</th>
+                    <th class="px-6 py-3 font-medium">Nombre</th>
+                    <th class="px-6 py-3 font-medium">Email</th>
+                    <th class="px-6 py-3 font-medium text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN SUCURSALES ==================== -->
+        <section id="section-sucursales" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <input
+                id="searchSucursales"
+                type="text"
+                placeholder="Buscar sucursal por nombre o ciudad..."
+                class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="fetchSucursales()" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Recargar</button>
+              <button onclick="openCreateSucursalModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">+ Nueva Sucursal</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-semibold text-slate-700">Lista de Sucursales</h2>
+              <span id="sucursalCount" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">0 sucursales</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                  <tr>
+                    <th class="px-6 py-3 font-medium">ID</th>
+                    <th class="px-6 py-3 font-medium">Nombre</th>
+                    <th class="px-6 py-3 font-medium">Dirección</th>
+                    <th class="px-6 py-3 font-medium">Teléfono</th>
+                    <th class="px-6 py-3 font-medium">Ciudad</th>
+                    <th class="px-6 py-3 font-medium text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="sucursalesTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECCIÓN ALMACENES ==================== -->
+        <section id="section-almacenes" class="hidden space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+              <div class="relative w-full sm:w-64">
+                <input
+                  id="searchAlmacenes"
+                  type="text"
+                  placeholder="Buscar por nombre o código..."
+                  class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                </svg>
+              </div>
+
+              <select
+                id="filterSucursal"
+                onchange="fetchAlmacenes()"
+                class="px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+              >
+                <option value="">Todas las sucursales</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="fetchAlmacenes()" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Recargar</button>
+              <button onclick="openCreateAlmacenModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">+ Nuevo Almacén</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-semibold text-slate-700">Lista de Almacenes</h2>
+              <span id="almacenCount" class="text-xs font-medium bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">0 almacenes</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                  <tr>
+                    <th class="px-6 py-3 font-medium">ID</th>
+                    <th class="px-6 py-3 font-medium">Código</th>
+                    <th class="px-6 py-3 font-medium">Nombre</th>
+                    <th class="px-6 py-3 font-medium">Descripción</th>
+                    <th class="px-6 py-3 font-medium">Sucursal</th>
+                    <th class="px-6 py-3 font-medium text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="almacenesTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL USUARIO ==================== -->
+  <div id="userModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="userModalTitle" class="text-lg font-semibold text-slate-800">Nuevo Usuario</h3>
+        <button onclick="closeModal('userModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="userForm" class="p-6 space-y-4">
+        <input type="hidden" id="userId" />
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+          <input id="userName" type="text" required placeholder="Ej: maria" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input id="userEmail" type="email" required placeholder="Ej: maria@mail.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div id="passwordGroup">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+          <input id="userPassword" type="password" placeholder="Ej: maria54321" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('userModal')" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SUCURSAL ==================== -->
+  <div id="sucursalModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="sucursalModalTitle" class="text-lg font-semibold text-slate-800">Nueva Sucursal</h3>
+        <button onclick="closeModal('sucursalModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="sucursalForm" class="p-6 space-y-4">
+        <input type="hidden" id="sucursalId" />
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+          <input id="sucursalNombre" type="text" required placeholder="Ej: Sucursal Central" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Dirección</label>
+          <input id="sucursalDireccion" type="text" required placeholder="Ej: Av. Principal 123" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+            <input id="sucursalTelefono" type="text" required placeholder="Ej: 999888777" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Ciudad</label>
+            <input id="sucursalCiudad" type="text" required placeholder="Ej: Lima" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('sucursalModal')" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ALMACEN ==================== -->
+  <div id="almacenModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="almacenModalTitle" class="text-lg font-semibold text-slate-800">Nuevo Almacén</h3>
+        <button onclick="closeModal('almacenModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="almacenForm" class="p-6 space-y-4">
+        <input type="hidden" id="almacenId" />
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Nombre</label>
+          <input id="almacenNombre" type="text" required placeholder="Ej: Almacen Central" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div id="almacenCodigoGroup">
+          <label class="block text-sm font-medium text-slate-700 mb-1">Código</label>
+          <input id="almacenCodigo" type="text" placeholder="Ej: ALM-001" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Descripción</label>
+          <textarea id="almacenDescripcion" rows="2" required placeholder="Ej: Almacen principal de la sucursal" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Sucursal</label>
+          <select id="almacenSucursalId" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+            <option value="">Selecciona una sucursal</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('almacenModal')" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETALLE GENÉRICO ==================== -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="detailTitle" class="text-lg font-semibold text-slate-800">Detalle</h3>
+        <button onclick="closeModal('detailModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div id="detailContent" class="p-6 space-y-3 text-sm"></div>
+      <div class="px-6 py-4 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('detailModal')" class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-900">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white"></div>
+
+  <script>
+    const BASE_URL = "http://127.0.0.1:3000";
+    const LOGIN_URL = `${BASE_URL}/v1/auth/login`;
+    const USERS_URL = `${BASE_URL}/users`;
+    const SUCURSAL_URL = `${BASE_URL}/sucursal`;
+    const ALMACEN_URL = `${BASE_URL}/almacen`;
+    const TOKEN_KEY = "jwt_token";
+
+    let allUsers = [];
+    let allSucursales = [];
+    let allAlmacenes = [];
+
+    // ==================== UTILIDADES ====================
+    function getToken() { return localStorage.getItem(TOKEN_KEY); }
+    function setToken(token) { localStorage.setItem(TOKEN_KEY, token); }
+    function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+    function parseJwt(token) {
+      try {
+        const base64Url = token.split(".")[1];
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        return JSON.parse(atob(base64));
+      } catch { return null; }
+    }
+
+    function isTokenExpired(token) {
+      const payload = parseJwt(token);
+      if (!payload || !payload.exp) return false;
+      return Date.now() >= payload.exp * 1000;
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white ${
+        type === "success" ? "bg-emerald-600" : "bg-rose-600"
+      }`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function setStatus(online) {
+      document.getElementById("apiStatus").innerHTML = online
+        ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> API Conectada`
+        : `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Sin conexión`;
+    }
+
+    async function authFetch(url, options = {}) {
+      const headers = {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${getToken()}`
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        showToast("Sesión expirada. Inicia sesión nuevamente.", "error");
+        logout();
+        throw new Error("Unauthorized");
+      }
+      return res;
+    }
+
+    function getSucursalName(id) {
+      const found = allSucursales.find(s => String(s.id) === String(id));
+      return found ? found.nombre : `Sucursal #${id ?? "-"}`;
+    }
+
+    // ==================== NAVEGACIÓN & AUTH ====================
+    function switchSection(section) {
+      const titles = {
+        users: ["Gestión de Usuarios", "Endpoint: /users"],
+        sucursales: ["Gestión de Sucursales", "Endpoint: /sucursal"],
+        almacenes: ["Gestión de Almacenes", "Endpoint: /almacen"]
+      };
+
+      ["users", "sucursales", "almacenes"].forEach(s => {
+        document.getElementById(`section-${s}`).classList.toggle("hidden", s !== section);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === section;
+        btn.classList.toggle("bg-indigo-600/20", active);
+        btn.classList.toggle("text-indigo-300", active && btn.closest("aside"));
+        btn.classList.toggle("text-indigo-700", active && !btn.closest("aside"));
+        btn.classList.toggle("text-slate-300", !active && btn.closest("aside"));
+        btn.classList.toggle("text-slate-600", !active && !btn.closest("aside"));
+      });
+
+      document.getElementById("pageTitle").textContent = titles[section][0];
+      document.getElementById("pageSubtitle").textContent = titles[section][1];
+    }
+
+    function showDashboard() {
+      const payload = parseJwt(getToken());
+      if (payload?.email) {
+        document.getElementById("loggedEmail").textContent = payload.email;
+        document.getElementById("userAvatar").textContent = payload.email.slice(0, 2).toUpperCase();
+      }
+      if (payload?.exp) {
+        const expDate = new Date(payload.exp * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("tokenExp").textContent = `Expira: ${expDate}`;
+      }
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+
+      Promise.all([fetchUsers(), fetchSucursales()]).then(() => fetchAlmacenes());
+    }
+
+    function showLogin() {
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function logout() {
+      clearToken();
+      showLogin();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const loginError = document.getElementById("loginError");
+      const loginBtn = document.getElementById("loginBtn");
+      loginError.classList.add("hidden");
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Verificando...";
+
+      try {
+        const res = await fetch(LOGIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Credenciales inválidas");
+
+        const token = data.access_token || data.accessToken || data.token || data.data?.token || data.data?.access_token;
+        if (!token) throw new Error("La API no devolvió un token JWT válido");
+
+        setToken(token);
+        showToast("Bienvenido al panel");
+        showDashboard();
+      } catch (err) {
+        loginError.textContent = err.message || "No se pudo iniciar sesión";
+        loginError.classList.remove("hidden");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Ingresar al panel";
+      }
+    });
+
+    // ==================== CRUD USUARIOS ====================
+    async function fetchUsers() {
+      try {
+        const res = await authFetch(USERS_URL);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allUsers = Array.isArray(data) ? data : (data.data || []);
+        setStatus(true);
+        document.getElementById("statUsers").textContent = allUsers.length;
+        renderUsers(allUsers);
+      } catch (err) {
+        if (err.message === "Unauthorized") return;
+        setStatus(false);
+        document.getElementById("usersTableBody").innerHTML =
+          `<tr><td colspan="4" class="px-6 py-8 text-center text-rose-500">Error al cargar usuarios.</td></tr>`;
+      }
+    }
+
+    function renderUsers(users) {
+      document.getElementById("userCount").textContent = `${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`;
+      const tbody = document.getElementById("usersTableBody");
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">No hay usuarios.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-6 py-3 font-mono text-xs text-slate-500">${escapeHtml(u.id)}</td>
+          <td class="px-6 py-3 font-medium text-slate-800">${escapeHtml(u.name)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(u.email)}</td>
+          <td class="px-6 py-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="viewUser('${u.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Ver</button>
+            <button onclick="openEditUserModal('${u.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200">Editar</button>
+            <button onclick="deleteUser('${u.id}', '${escapeHtml(u.name)}')" class="px-3 py-1 text-xs font-medium rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">Eliminar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("searchUsers").addEventListener("input", e => {
+      const q = e.target.value.toLowerCase();
+      renderUsers(allUsers.filter(u =>
+        (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q)
+      ));
+    });
+
+    function openCreateUserModal() {
+      document.getElementById("userForm").reset();
+      document.getElementById("userId").value = "";
+      document.getElementById("userModalTitle").textContent = "Nuevo Usuario";
+      document.getElementById("passwordGroup").classList.remove("hidden");
+      document.getElementById("userPassword").required = true;
+      openModal("userModal");
+    }
+
+    async function viewUser(id) {
+      const res = await authFetch(`${USERS_URL}/${id}`);
+      const u = await res.json();
+      document.getElementById("detailTitle").textContent = "Detalle del Usuario";
+      document.getElementById("detailContent").innerHTML = `
+        <div><span class="text-slate-500 block text-xs">ID</span><span class="font-mono text-xs break-all">${escapeHtml(u.id)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Nombre</span><span class="font-medium">${escapeHtml(u.name)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Email</span><span>${escapeHtml(u.email)}</span></div>
+      `;
+      openModal("detailModal");
+    }
+
+    async function openEditUserModal(id) {
+      const res = await authFetch(`${USERS_URL}/${id}`);
+      const u = await res.json();
+      document.getElementById("userId").value = u.id;
+      document.getElementById("userName").value = u.name || "";
+      document.getElementById("userEmail").value = u.email || "";
+      document.getElementById("userPassword").value = "";
+      document.getElementById("userPassword").required = false;
+      document.getElementById("passwordGroup").classList.add("hidden");
+      document.getElementById("userModalTitle").textContent = "Editar Usuario";
+      openModal("userModal");
+    }
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("userId").value;
+      const isEdit = Boolean(id);
+      const payload = isEdit
+        ? { name: document.getElementById("userName").value.trim(), email: document.getElementById("userEmail").value.trim() }
+        : {
+            name: document.getElementById("userName").value.trim(),
+            email: document.getElementById("userEmail").value.trim(),
+            password: document.getElementById("userPassword").value
+          };
+
+      try {
+        const res = await authFetch(isEdit ? `${USERS_URL}/${id}` : USERS_URL, {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        closeModal("userModal");
+        showToast(isEdit ? "Usuario actualizado" : "Usuario creado");
+        fetchUsers();
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo guardar el usuario", "error");
+      }
+    });
+
+    async function deleteUser(id, name) {
+      if (!confirm(`¿Eliminar usuario "${name}"?`)) return;
+      try {
+        const res = await authFetch(`${USERS_URL}/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Usuario eliminado");
+        fetchUsers();
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo eliminar", "error");
+      }
+    }
+
+    // ==================== CRUD SUCURSALES ====================
+    async function fetchSucursales() {
+      try {
+        const res = await authFetch(SUCURSAL_URL);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allSucursales = Array.isArray(data) ? data : (data.data || []);
+        document.getElementById("statSucursales").textContent = allSucursales.length;
+        populateSucursalSelects();
+        renderSucursales(allSucursales);
+      } catch (err) {
+        if (err.message === "Unauthorized") return;
+        document.getElementById("sucursalesTableBody").innerHTML =
+          `<tr><td colspan="6" class="px-6 py-8 text-center text-rose-500">Error al cargar sucursales.</td></tr>`;
+      }
+    }
+
+    function populateSucursalSelects() {
+      const filterSelect = document.getElementById("filterSucursal");
+      const formSelect = document.getElementById("almacenSucursalId");
+      const currentFilter = filterSelect.value;
+
+      const options = allSucursales.map(s => `<option value="${s.id}">${escapeHtml(s.nombre)} (${escapeHtml(s.ciudad)})</option>`).join("");
+      filterSelect.innerHTML = `<option value="">Todas las sucursales</option>${options}`;
+      filterSelect.value = currentFilter;
+
+      formSelect.innerHTML = `<option value="">Selecciona una sucursal</option>${options}`;
+    }
+
+    function renderSucursales(list) {
+      document.getElementById("sucursalCount").textContent = `${list.length} ${list.length === 1 ? "sucursal" : "sucursales"}`;
+      const tbody = document.getElementById("sucursalesTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No hay sucursales registradas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(s => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-6 py-3 font-mono text-xs text-slate-500">${escapeHtml(s.id)}</td>
+          <td class="px-6 py-3 font-medium text-slate-800">${escapeHtml(s.nombre)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(s.direccion)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(s.telefono)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(s.ciudad)}</td>
+          <td class="px-6 py-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="viewSucursal('${s.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Ver</button>
+            <button onclick="openEditSucursalModal('${s.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200">Editar</button>
+            <button onclick="deleteSucursal('${s.id}', '${escapeHtml(s.nombre)}')" class="px-3 py-1 text-xs font-medium rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">Eliminar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("searchSucursales").addEventListener("input", e => {
+      const q = e.target.value.toLowerCase();
+      renderSucursales(allSucursales.filter(s =>
+        (s.nombre || "").toLowerCase().includes(q) || (s.ciudad || "").toLowerCase().includes(q)
+      ));
+    });
+
+    function openCreateSucursalModal() {
+      document.getElementById("sucursalForm").reset();
+      document.getElementById("sucursalId").value = "";
+      document.getElementById("sucursalModalTitle").textContent = "Nueva Sucursal";
+      openModal("sucursalModal");
+    }
+
+    async function viewSucursal(id) {
+      const res = await authFetch(`${SUCURSAL_URL}/${id}`);
+      const s = await res.json();
+      document.getElementById("detailTitle").textContent = "Detalle de la Sucursal";
+      document.getElementById("detailContent").innerHTML = `
+        <div><span class="text-slate-500 block text-xs">ID</span><span class="font-mono text-xs">${escapeHtml(s.id)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Nombre</span><span class="font-medium">${escapeHtml(s.nombre)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Dirección</span><span>${escapeHtml(s.direccion)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Teléfono</span><span>${escapeHtml(s.telefono)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Ciudad</span><span>${escapeHtml(s.ciudad)}</span></div>
+      `;
+      openModal("detailModal");
+    }
+
+    async function openEditSucursalModal(id) {
+      const res = await authFetch(`${SUCURSAL_URL}/${id}`);
+      const s = await res.json();
+      document.getElementById("sucursalId").value = s.id;
+      document.getElementById("sucursalNombre").value = s.nombre || "";
+      document.getElementById("sucursalDireccion").value = s.direccion || "";
+      document.getElementById("sucursalTelefono").value = s.telefono || "";
+      document.getElementById("sucursalCiudad").value = s.ciudad || "";
+      document.getElementById("sucursalModalTitle").textContent = "Editar Sucursal";
+      openModal("sucursalModal");
+    }
+
+    document.getElementById("sucursalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("sucursalId").value;
+      const isEdit = Boolean(id);
+      const payload = {
+        nombre: document.getElementById("sucursalNombre").value.trim(),
+        direccion: document.getElementById("sucursalDireccion").value.trim(),
+        telefono: document.getElementById("sucursalTelefono").value.trim(),
+        ciudad: document.getElementById("sucursalCiudad").value.trim()
+      };
+
+      try {
+        const res = await authFetch(isEdit ? `${SUCURSAL_URL}/${id}` : SUCURSAL_URL, {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        closeModal("sucursalModal");
+        showToast(isEdit ? "Sucursal actualizada" : "Sucursal creada");
+        await fetchSucursales();
+        renderAlmacenes(allAlmacenes);
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo guardar la sucursal", "error");
+      }
+    });
+
+    async function deleteSucursal(id, nombre) {
+      if (!confirm(`¿Eliminar sucursal "${nombre}"?`)) return;
+      try {
+        const res = await authFetch(`${SUCURSAL_URL}/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Sucursal eliminada");
+        fetchSucursales();
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo eliminar", "error");
+      }
+    }
+
+    // ==================== CRUD ALMACENES ====================
+    async function fetchAlmacenes() {
+      const sucursalId = document.getElementById("filterSucursal").value;
+      const url = sucursalId ? `${ALMACEN_URL}?sucursalId=${encodeURIComponent(sucursalId)}` : ALMACEN_URL;
+      try {
+        const res = await authFetch(url);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allAlmacenes = Array.isArray(data) ? data : (data.data || []);
+        if (!sucursalId) {
+          document.getElementById("statAlmacenes").textContent = allAlmacenes.length;
+        }
+        renderAlmacenes(allAlmacenes);
+      } catch (err) {
+        if (err.message === "Unauthorized") return;
+        document.getElementById("almacenesTableBody").innerHTML =
+          `<tr><td colspan="6" class="px-6 py-8 text-center text-rose-500">Error al cargar almacenes.</td></tr>`;
+      }
+    }
+
+    function renderAlmacenes(list) {
+      document.getElementById("almacenCount").textContent = `${list.length} ${list.length === 1 ? "almacén" : "almacenes"}`;
+      const tbody = document.getElementById("almacenesTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">No hay almacenes registrados.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(a => {
+        const sucName = a.sucursal?.nombre || getSucursalName(a.sucursalId);
+        return `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-6 py-3 font-mono text-xs text-slate-500">${escapeHtml(a.id)}</td>
+          <td class="px-6 py-3 font-mono text-xs font-semibold text-indigo-700">${escapeHtml(a.codigo || "-")}</td>
+          <td class="px-6 py-3 font-medium text-slate-800">${escapeHtml(a.nombre)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(a.descripcion)}</td>
+          <td class="px-6 py-3 text-slate-600">${escapeHtml(sucName)}</td>
+          <td class="px-6 py-3 text-right space-x-2 whitespace-nowrap">
+            <button onclick="viewAlmacen('${a.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Ver</button>
+            <button onclick="openEditAlmacenModal('${a.id}')" class="px-3 py-1 text-xs font-medium rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200">Editar</button>
+            <button onclick="deleteAlmacen('${a.id}', '${escapeHtml(a.nombre)}')" class="px-3 py-1 text-xs font-medium rounded-md bg-rose-100 text-rose-700 hover:bg-rose-200">Eliminar</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("searchAlmacenes").addEventListener("input", e => {
+      const q = e.target.value.toLowerCase();
+      renderAlmacenes(allAlmacenes.filter(a =>
+        (a.nombre || "").toLowerCase().includes(q) || (a.codigo || "").toLowerCase().includes(q)
+      ));
+    });
+
+    function openCreateAlmacenModal() {
+      document.getElementById("almacenForm").reset();
+      document.getElementById("almacenId").value = "";
+      document.getElementById("almacenCodigoGroup").classList.remove("hidden");
+      document.getElementById("almacenCodigo").required = true;
+      document.getElementById("almacenModalTitle").textContent = "Nuevo Almacén";
+      openModal("almacenModal");
+    }
+
+    async function viewAlmacen(id) {
+      const res = await authFetch(`${ALMACEN_URL}/${id}`);
+      const a = await res.json();
+      const sucName = a.sucursal?.nombre || getSucursalName(a.sucursalId);
+      document.getElementById("detailTitle").textContent = "Detalle del Almacén";
+      document.getElementById("detailContent").innerHTML = `
+        <div><span class="text-slate-500 block text-xs">ID</span><span class="font-mono text-xs">${escapeHtml(a.id)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Código</span><span class="font-mono font-semibold text-indigo-700">${escapeHtml(a.codigo || "-")}</span></div>
+        <div><span class="text-slate-500 block text-xs">Nombre</span><span class="font-medium">${escapeHtml(a.nombre)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Descripción</span><span>${escapeHtml(a.descripcion)}</span></div>
+        <div><span class="text-slate-500 block text-xs">Sucursal</span><span>${escapeHtml(sucName)}</span></div>
+      `;
+      openModal("detailModal");
+    }
+
+    async function openEditAlmacenModal(id) {
+      const res = await authFetch(`${ALMACEN_URL}/${id}`);
+      const a = await res.json();
+      document.getElementById("almacenId").value = a.id;
+      document.getElementById("almacenNombre").value = a.nombre || "";
+      document.getElementById("almacenDescripcion").value = a.descripcion || "";
+      document.getElementById("almacenSucursalId").value = a.sucursalId || a.sucursal?.id || "";
+      document.getElementById("almacenCodigo").required = false;
+      document.getElementById("almacenCodigoGroup").classList.add("hidden");
+      document.getElementById("almacenModalTitle").textContent = "Editar Almacén";
+      openModal("almacenModal");
+    }
+
+    document.getElementById("almacenForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("almacenId").value;
+      const isEdit = Boolean(id);
+      const sucursalId = Number(document.getElementById("almacenSucursalId").value);
+
+      const payload = isEdit
+        ? {
+            nombre: document.getElementById("almacenNombre").value.trim(),
+            descripcion: document.getElementById("almacenDescripcion").value.trim(),
+            sucursalId
+          }
+        : {
+            nombre: document.getElementById("almacenNombre").value.trim(),
+            codigo: document.getElementById("almacenCodigo").value.trim(),
+            descripcion: document.getElementById("almacenDescripcion").value.trim(),
+            sucursalId
+          };
+
+      try {
+        const res = await authFetch(isEdit ? `${ALMACEN_URL}/${id}` : ALMACEN_URL, {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        closeModal("almacenModal");
+        showToast(isEdit ? "Almacén actualizado" : "Almacén creado");
+        fetchAlmacenes();
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo guardar el almacén", "error");
+      }
+    });
+
+    async function deleteAlmacen(id, nombre) {
+      if (!confirm(`¿Eliminar almacén "${nombre}"?`)) return;
+      try {
+        const res = await authFetch(`${ALMACEN_URL}/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Almacén eliminado");
+        fetchAlmacenes();
+      } catch (err) {
+        if (err.message !== "Unauthorized") showToast("No se pudo eliminar", "error");
+      }
+    }
+
+    // ==================== INICIALIZACIÓN ====================
+    const savedToken = getToken();
+    if (savedToken && !isTokenExpired(savedToken)) {
+      showDashboard();
+    } else {
+      clearToken();
+      showLogin();
+    }
+  </script>
+</body>
+</html>
